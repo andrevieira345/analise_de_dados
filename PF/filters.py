@@ -258,3 +258,19 @@ if __name__ == "__main__":
     print("Total:", size_bins(df_ast)["n"].sum())
     print("Sem diâmetro:", df_ast["diameter_km"].isna().sum())
     """
+
+    """
+    # ==========================TESTAR def top_n========================
+    # 5 maiores asteroides
+    print(top_n(df_ast, "diameter_km", 5,
+                cols=["name", "diameter_km", "orbit_class", "is_pha"]))
+
+    # 5 aproximações mais próximas da Terra
+    earth = filter_approaches(df_apr, bodies=["Earth"])
+    print(top_n(apr_with_ast_info(earth, df_ast), "miss_lunar", 5, largest=False,
+                cols=["date", "name", "miss_lunar", "diameter_km"]))
+
+    # 5 aproximações mais rápidas à Terra
+    print(top_n(apr_with_ast_info(earth, df_ast), "velocity_kms", 5,
+                cols=["date", "name", "velocity_kms", "diameter_km"]))
+    """

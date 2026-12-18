@@ -1,0 +1,155 @@
+/* style.css
+
+/* =====================================CORES E LETRAS===================================== */
+
+:root {
+  --bg: #02040a;                         /* fundo do espaço */
+  --panel: rgba(8, 18, 30, 0.82);        /* painéis semitransparentes */
+  --panel-solid: #08121e;
+  --line: rgba(79, 209, 197, 0.28);
+  --line-strong: rgba(79, 209, 197, 0.65);
+  --accent: #4fd1c5;                     /* cor principal da interface (ciano) */
+  --accent-dim: #2b7f78;
+  --gold: #f6c56b;                       /* valores e destaques */
+  --text: #d6e4ec;
+  --text-dim: #8aa3b3;
+  --danger: #f43f5e;                     /* PHAs */
+  --font-ui: "Rajdhani", system-ui, sans-serif;
+  --font-head: "Orbitron", "Rajdhani", sans-serif;
+}
+/* =====================================PÁGINA===================================== */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+  font-family: var(--font-ui); font-size: 15px; }
+body { background: radial-gradient(ellipse at 50% 55%, #0b1a2b 0%, #050b14 45%, #02040a 100%); }
+#view { position: fixed; inset: 0; }                     /* onde o three.js desenha */
+#labels { position: fixed; inset: 0; pointer-events: none; }   /* etiquetas HTML por cima do 3D */
+
+/* =====================================PAINÉIS===================================== */
+/* Todos os painéis usam a classe .panel: fundo escuro, borda fina e cantos a ciano */
+.panel { position: fixed; background: var(--panel); border: 1px solid var(--line);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+/* os dois cantos destacados (em cima à esquerda e em baixo à direita) */
+.panel::before, .panel::after { content: ""; position: absolute; width: 10px; height: 10px;
+  border: 2px solid var(--accent); pointer-events: none; }
+.panel::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+.panel::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
+.panel h2 { font-family: var(--font-head); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent); margin: 0 0 10px; font-weight: 500; }
+.panel h3 { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim);
+  margin: 14px 0 6px; font-weight: 600; }
+
+/* botões */
+button { font-family: var(--font-ui); font-weight: 600; font-size: 14px; color: var(--text);
+  background: rgba(79, 209, 197, 0.08); border: 1px solid var(--line); padding: 4px 10px;
+  cursor: pointer; letter-spacing: 0.04em; transition: background .15s, border-color .15s; }
+button:hover { background: rgba(79, 209, 197, 0.2); border-color: var(--line-strong); }
+button.on { background: rgba(79, 209, 197, 0.28); border-color: var(--accent); color: #fff; }
+button:focus-visible, input:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+
+/* =====================================BARRA DO TEMPO===================================== */
+#timebar { top: 14px; left: 50%; transform: translateX(-50%); padding: 10px 16px 10px;
+  display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+#date { font-family: var(--font-head); font-size: 20px; color: #fff; min-width: 250px; text-align: center;
+  letter-spacing: 0.06em; }
+#date small { display: block; font-family: var(--font-ui); font-size: 12px; color: var(--text-dim);
+  letter-spacing: 0.12em; text-transform: uppercase; }
+#speed { font-family: var(--font-head); font-size: 12px; color: var(--gold); min-width: 92px; text-align: center; }
+.tgroup { display: flex; gap: 4px; align-items: center; }
+#jump { background: transparent; color: var(--text); border: 1px solid var(--line); font-family: var(--font-ui);
+  font-size: 14px; padding: 3px 6px; color-scheme: dark; }
+/* aviso quando a data sai de 2000–2050 */
+#warn { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 6px); font-size: 12px;
+  color: var(--gold); letter-spacing: .08em; display: none; }
+
+/* =====================================FILTROS (esquerda)===================================== */
+#filters { top: 14px; left: 14px; width: 272px; padding: 14px; max-height: calc(100vh - 28px); overflow-y: auto; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; }
+.chk { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+.chk input { accent-color: var(--accent); margin: 0; }
+/* bolinha com a cor da classe */
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; box-shadow: 0 0 6px currentColor; }
+.count { color: var(--text-dim); font-variant-numeric: tabular-nums; font-size: 13px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.val { color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
+#search { width: 100%; background: rgba(0,0,0,.35); border: 1px solid var(--line); color: var(--text);
+  font-family: var(--font-ui); font-size: 15px; padding: 5px 8px; }
+#results { margin-top: 4px; }
+#results div { padding: 3px 6px; cursor: pointer; font-size: 14px; border-left: 2px solid transparent; }
+#results div:hover { background: rgba(79,209,197,.12); border-left-color: var(--accent); }
+#visible { font-family: var(--font-head); font-size: 22px; color: #fff; }
+#visible small { font-family: var(--font-ui); font-size: 12px; color: var(--text-dim); letter-spacing: .1em; }
+
+/* =====================================FICHA DO OBJETO (direita)===================================== */
+#info { top: 14px; right: 14px; width: 330px; padding: 14px; display: none; max-height: calc(100vh - 28px);
+  overflow-y: auto; }
+#info .name { font-family: var(--font-head); font-size: 15px; color: #fff; line-height: 1.35; margin-bottom: 4px; }
+#info .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.tag { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 1px 7px;
+  border: 1px solid currentColor; }
+/* tabela de 2 colunas: nome | valor */
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 14px; }
+.kv span:nth-child(odd) { color: var(--text-dim); white-space: nowrap; }
+.kv span:nth-child(even) { text-align: right; font-variant-numeric: tabular-nums; }
+/* valores que mudam com o tempo (distâncias) */
+.live { color: var(--accent) !important; }
+/* lista das próximas aproximações */
+table.apr { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.apr td { padding: 3px 4px; border-top: 1px solid rgba(79,209,197,.12); }
+table.apr td:last-child { text-align: right; }
+table.apr tr.next td { color: #fff; }
+.link { color: var(--accent); text-decoration: none; font-size: 13px; }
+.btnrow { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+
+/* =====================================VISITAS GUIADAS===================================== */
+#tours { right: 14px; bottom: 14px; width: 330px; padding: 12px 14px; max-height: 44vh; overflow-y: auto; }
+#tours h2 { display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin: 0; }
+#tours.closed .list { display: none; }                   /* painel recolhido */
+#tours .grp { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim);
+  margin: 12px 0 5px; }
+.tour { display: block; width: 100%; text-align: left; margin: 0 0 5px; padding: 6px 9px; font-weight: 500;
+  border-left: 2px solid var(--accent-dim); }
+.tour b { display: block; font-weight: 700; color: #fff; }
+.tour span { font-size: 13px; color: var(--text-dim); }
+/* visita a decorrer */
+.tour.active { border-left-color: var(--gold); background: rgba(246,197,107,.1); }
+.tour[disabled] { opacity: .4; cursor: not-allowed; }
+/* legenda da visita, por baixo da barra do tempo */
+#caption { top: 94px; left: 50%; transform: translateX(-50%); width: min(560px, 60vw); padding: 12px 16px;
+  display: none; }
+#caption .t { font-family: var(--font-head); font-size: 14px; color: var(--gold); margin-bottom: 6px; }
+#caption .x { position: absolute; top: 6px; right: 8px; padding: 0 7px; }
+#caption p { margin: 0; line-height: 1.45; }
+#caption .ref { margin-top: 8px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+#caption .actions { margin-top: 8px; display: flex; gap: 6px; }
+#info { max-height: calc(54vh - 20px) !important; }     /* deixa espaço para o painel das visitas */
+
+/* =====================================LEGENDA (em baixo)===================================== */
+#legend { left: 14px; bottom: 14px; padding: 10px 14px; font-size: 13px; color: var(--text-dim); }
+#legend .items { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; color: var(--text); }
+#legend .ring { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--danger); display: inline-block; }
+#legend kbd { font-family: var(--font-ui); border: 1px solid var(--line); padding: 0 4px; color: var(--text); }
+
+/* =====================================ETIQUETAS 3D E TOOLTIP===================================== */
+.label { font-family: var(--font-head); font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--text); text-shadow: 0 0 6px #000, 0 0 2px #000; transform: translateY(-14px); white-space: nowrap; }
+.label.sun { color: var(--gold); }
+.label.sel { color: #fff; border-bottom: 1px solid var(--accent); padding-bottom: 2px; }
+/* nome do objeto ao passar o rato */
+#tip { position: fixed; pointer-events: none; padding: 3px 8px; font-size: 13px; background: var(--panel-solid);
+  border: 1px solid var(--line-strong); display: none; white-space: nowrap; z-index: 5; }
+
+/* =====================================AVISO DE ERRO===================================== */
+#error { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; }
+#error .panel { position: relative; max-width: 560px; padding: 24px; line-height: 1.6; }
+#error code { color: var(--gold); }
+
+/* =====================================ECRÃS PEQUENOS===================================== */
+@media (max-width: 900px) {
+  #filters { width: 220px; }
+  #info { width: 240px; }
+  #timebar { top: auto; bottom: 14px; flex-wrap: wrap; justify-content: center; max-width: 94vw; }
+  #legend { display: none; }
+  #caption { top: 14px; width: 90vw; }
+  #tours { width: 240px; max-height: 30vh; }
+}

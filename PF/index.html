@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- index.html: só a estrutura da página. O aspeto está no style.css e o código no main.js -->
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema Solar Interior · NEOs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<!-- o three.js vem do CDN: precisa de internet na primeira vez -->
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<!-- dados gerados pelo export_scene.py (ficam em window.SCENE) -->
+<script src="scene.js"></script>
+</head>
+<body>
+<!-- =====================================CENA 3D===================================== -->
+<div id="view"></div>
+<div id="labels"></div>
+<div id="tip"></div>
+
+<!-- =====================================BARRA DO TEMPO===================================== -->
+<div id="timebar" class="panel" role="toolbar" aria-label="Controlo do tempo">
+  <div class="tgroup">
+    <button id="rev" title="Inverter o sentido do tempo" aria-label="Inverter sentido">⇄</button>
+    <button id="slower" title="Mais devagar" aria-label="Mais devagar">−</button>
+    <button id="play" title="Pausa / continuar (espaço)" aria-label="Pausa">❚❚</button>
+    <button id="faster" title="Mais depressa" aria-label="Mais depressa">+</button>
+  </div>
+  <div id="speed">1 SEM/S</div>
+  <div id="date">—<small>data da simulação</small></div>
+  <div class="tgroup">
+    <button id="today">Hoje</button>
+    <input id="jump" type="date" aria-label="Saltar para a data">
+    <button id="apophis" title="Apophis passa a 38 000 km da Terra">Apophis · 2029</button>
+  </div>
+  <div id="warn">⚠ fora de 2000–2050: posições aproximadas</div>
+</div>
+
+<!-- =====================================FILTROS===================================== -->
+<!-- as checkboxes das classes são criadas pelo main.js -->
+<aside id="filters" class="panel" aria-label="Filtros">
+  <h2>Objetos próximos da Terra</h2>
+  <div id="visible">0 <small>/ 0 VISÍVEIS</small></div>
+
+  <h3>Classe orbital</h3>
+  <div id="classes"></div>
+
+  <h3>Perigo</h3>
+  <label class="chk row"><span><input type="checkbox" id="onlyPha"> Só PHAs</span><span class="count" id="nPha"></span></label>
+  <label class="chk row"><span><input type="checkbox" id="onlySentry"> Só lista Sentry</span><span class="count" id="nSentry"></span></label>
+
+  <h3>Diâmetro mínimo <span class="val" id="dVal"></span></h3>
+  <input type="range" id="dMin" min="0" max="4" step="0.05" value="0" aria-label="Diâmetro mínimo">
+
+  <h3>MOID máximo <span class="val" id="moidVal"></span></h3>
+  <input type="range" id="moidMax" min="0.002" max="0.5" step="0.002" value="0.5" aria-label="MOID máximo">
+
+  <h3>Procurar</h3>
+  <input id="search" type="search" placeholder="Nome ou designação…" autocomplete="off">
+  <div id="results"></div>
+
+  <h3>Mostrar</h3>
+  <label class="chk"><input type="checkbox" id="showGrid" checked> Grelha da eclíptica</label>
+  <label class="chk"><input type="checkbox" id="showLabels" checked> Nomes dos planetas</label>
+  <label class="chk"><input type="checkbox" id="showPlanetOrbits" checked> Órbitas dos planetas</label>
+</aside>
+
+<!-- =====================================FICHA DO OBJETO===================================== -->
+<!-- preenchida pelo main.js quando se clica num objeto -->
+<aside id="info" class="panel" aria-live="polite"></aside>
+
+<!-- =====================================VISITAS GUIADAS===================================== -->
+<aside id="tours" class="panel" aria-label="Visitas guiadas">
+  <h2 id="toursHead">Visitas guiadas <span id="toursToggle">▾</span></h2>
+  <div class="list" id="toursList"></div>
+</aside>
+
+<!-- legenda da visita guiada que está a decorrer -->
+<div id="caption" class="panel" role="status"></div>
+
+<!-- =====================================LEGENDA===================================== -->
+<div id="legend" class="panel">
+  <div class="items" id="legendItems"></div>
+  Arrastar: rodar · Botão direito: mover · Roda: zoom · Clique: selecionar · <kbd>Espaço</kbd> pausa ·
+  <kbd>F</kbd> seguir · <kbd>Esc</kbd> limpar
+</div>
+
+<!-- aviso se faltar o scene.js ou se o main.js não arrancar -->
+<div id="error"><div class="panel"></div></div>
+
+<!-- o código da visualização (é um módulo: precisa do servidor local, ver serve.py) -->
+<script type="module" src="main.js"></script>
+
+<!-- Aviso se a página não arrancar, por exemplo se for aberta com duplo clique (file://) -->
+<script>
+  setTimeout(() => {
+    if (window.NEO || !window.SCENE) return;          // já arrancou, ou já apareceu o aviso do scene.js
+    const box = document.querySelector("#error");
+    box.style.display = "flex";
+    box.querySelector(".panel").innerHTML = location.protocol === "file:"
+      ? "<h2>Abrir com o servidor local</h2>O browser não carrega o <code>main.js</code> quando a página é aberta com duplo clique." +
+        "<br>Corre <code>python serve.py</code> na pasta do projeto: a página abre sozinha."
+      : "<h2>Erro ao carregar</h2>O <code>main.js</code> não arrancou. Vê a consola do browser (F12) para o erro.";
+  }, 4000);
+</script>
+</body>
+</html>
